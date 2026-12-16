@@ -78,7 +78,7 @@ const App: React.FC = () => {
 
   // Initialize the central handlers
   // Note: handlers are memoized but reconstructed when state changes to ensure fresh closures
-  const handlers = useMemo(() => createHandlers(stateRef,setState, addLog), []);
+  const handlers = useMemo(() => createHandlers(setSelectedPath,stateRef,setState, addLog), []);
 
   // Requirement: Call the initialization function on startup and cleanup on termination
   useEffect(() => {

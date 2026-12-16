@@ -3,7 +3,7 @@
 ## Items
 
 - javascript library for coffee manager 2nd.
-- Webmapper v1.12 : setting device & update firmware.
+- Webmapper v1.13 : setting device & update firmware.
 - Webmsr-read v1.3 : magnetic card reading tester.
 - Webibutton-read v1.3 : i-button reading tester.
 - [Programming Guide for MSR](./doc/programming-guide-msr-read-app.md) - How to read a magnetic card.
@@ -12,7 +12,7 @@
 ## current version
 
 - javascript library for coffee manager 2nd. : v2.1 : get_device_list() supports multi-filters
-- Webmapper v1.12 : supports lpu238( need cf2 server 2.5 greater then equal)
+- Webmapper v1.13 : supports lpu238( need cf2 server 2.5 greater then equal)
 - Webmsr-read v1.3 : supports lpu238( need cf2 server 2.5 greater then equal)
 - Webibutton-read v1.3 : supports lpu238( need cf2 server 2.5 greater then equal)
 

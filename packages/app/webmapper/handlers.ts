@@ -320,6 +320,7 @@ function _cb_system_event(s_action_code: any, s_data_field: any) {
 (window as any).cf2_uninitialize = () => {};
 
 export const createHandlers = (
+  setSelectedPath: React.Dispatch<React.SetStateAction<string>>,
   stateRef: React.MutableRefObject<AppState>,
   setState: React.Dispatch<React.SetStateAction<AppState>>,
   addLog: (msg: string) => void,
@@ -421,7 +422,7 @@ export const createHandlers = (
         await g_ctl.close_with_promise();
       }
       catch(e){
-        //console.warn("Hardware close failed, proceeding with cleanup.", e);
+        console.warn("Hardware close failed, proceeding with cleanup.", e);
       }
       g_ctl = null;
       g_lpu_device = null;
@@ -438,6 +439,28 @@ export const createHandlers = (
       logs: [...prev.logs, "Disconnected."],
     }));
     showNotification('Device disconnected', 'info');
+  };
+
+  const deviceDisconnectAfterFwUpdate = () => {
+    g_ctl = null;
+    g_lpu_device = null;
+
+    setState((prev) => ({
+      ...prev,
+      status: ConnectionStatus.DISCONNECTED,
+      devicePath: "",
+      deviceUid: "", // Reset device UID
+      deviceName: "", // Reset device name
+      deviceFirmware: "", // Reset firmware version
+      activeTab: "device",
+      keyMaps: {}, // Clear key maps
+      logs: [...prev.logs, "Device Disconnected."],
+    }));
+
+    setTimeout(() => {
+      _fetchNormalDeviceListAfterFwUpdate(setSelectedPath);
+    }, 2000);
+    
   };
 
   const onDisconnectServer = async () => {
@@ -492,17 +515,18 @@ export const createHandlers = (
     }
 
     if( n_total <= 0){
-      addLog(`Warning invalid fw total step : ${n_total}`);
+      //addLog(`Warning invalid fw total step : ${n_total}`);
       return;
     }
     // Check for completion based on progress or specific message from library
     if ((n_current+1) >= n_total) {//n_current is zero-base step index.
       g_b_updating = false;
-      addLog(`Firmware update successful: ${s_message}`);
+      addLog(`Firmware update successful : ${s_message}`);
       setState(prev => ({ ...prev, loading: null }));
       showNotification('Firmware update complete', 'success');
+
       // After update, usually the device reboots, so we should clean up local handle
-      onDisconnect(); 
+      deviceDisconnectAfterFwUpdate();
     } else {
       setState(prev => ({
         ...prev,
@@ -584,6 +608,55 @@ export const createHandlers = (
       }));
     } catch (error: any) {
       addLog(`Device list fetch failed: ${error.message}`);
+    }
+  };
+
+  /**
+   * Internal: fw 업데이트  완료 후 일반 장치 목록을 가져와 UI 를 업데이트한다.
+   */
+  const _fetchNormalDeviceListAfterFwUpdate = async (
+     setSelectedPath: React.Dispatch<React.SetStateAction<string>> // 혹은 (path: string) => void
+  ) => {
+    try {
+      const dev_list = await g_coffee.get_device_list(["hid#vid_134b&pid_0206&mi_01","hid#vid_134b&pid_0214&mi_00"]);
+      let filtered_list: string[] = [];
+      if (Array.isArray(dev_list) && dev_list.length > 0) {
+        filtered_list = dev_list.filter(
+          (str) => !/&(ibutton|msr|(scr|switch)\d+)$/.test(str)
+        );
+      }
+      if(filtered_list.length>0){
+        setState(prev => ({
+          ...prev,
+          serverStatus: ConnectionStatus.CONNECTED,
+          devicePaths: filtered_list,
+          devicePath: filtered_list[0],
+          logs: [...prev.logs, 'Updated device list'],
+        }));
+
+        setSelectedPath(filtered_list[0]);
+      }
+      else{
+        setState(prev => ({
+          ...prev,
+          serverStatus: ConnectionStatus.CONNECTED,
+          devicePaths: filtered_list,
+          logs: [...prev.logs, 'Updated device list(0)'],
+        }));
+
+        setSelectedPath('');
+      }
+    } catch (error: any) {
+      addLog(`Device list fetch failed: ${error.message}`);
+
+      setState(prev => ({
+        ...prev,
+        serverStatus: ConnectionStatus.CONNECTED,
+        devicePaths: [],
+        logs: [...prev.logs, 'Error : update device list after updating fw'],
+      }));
+
+      setSelectedPath('');
     }
   };
 
