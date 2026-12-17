@@ -12,9 +12,9 @@
 ## current version
 
 - javascript library for coffee manager 2nd. : v2.1 : get_device_list() supports multi-filters
-- Webmapper v1.13 : supports lpu238( need cf2 server 2.5 greater then equal)
-- Webmsr-read v1.3 : supports lpu238( need cf2 server 2.5 greater then equal)
-- Webibutton-read v1.3 : supports lpu238( need cf2 server 2.5 greater then equal)
+- Webmapper v1.13 : supports lpu238( need cf2 server PKG 2.18 greater then equal)
+- Webmsr-read v1.3 : supports lpu238( need cf2 server PKG 2.18 greater then equal)
+- Webibutton-read v1.3 : supports lpu238( need cf2 server PKG 2.18 greater then equal)
 
 ## tools
 

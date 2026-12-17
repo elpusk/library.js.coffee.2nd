@@ -5,11 +5,11 @@
 | Field | Value |
 |-------|-------|
 | **Package Name** | webmapper |
-| **Version** | 1.12 |
+| **Version** | 1.13 |
 | **Description** | lpu23X device mapper webapp |
 | **Source Path** | packages/app/webmapper |
 | **Package Manager** | pnpm 10.27.0 |
-| **Generated** | 2026-10-15 |
+| **Generated** | 2026-12-17 |
 
 ---
 
